@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Straw Hat Pirates - One Piece</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Customizing Tailwind to match the One Piece theme colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'op-gold': '#FFD700', // Gold for treasure/sun
+                        'op-red': '#E53E3E',   // Luffy's vest
+                        'op-straw': '#F6E05E', // Straw hat yellow
+                        'op-blue': '#3182CE',  // Ocean blue
+                        'op-dark': '#2D3748', // Dark background for contrast
+                        'op-gray': '#718096', // Gray for hint button
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for dark theme and responsiveness */
+        body {
+            background-color: #1A202C; /* Dark background */
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .hero-section {
+            /* Ensures a solid dark background without external images */
+            background-color: #1A202C; 
+            background-size: cover;
+            background-position: center;
+        }
+        .crew-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        .crew-card:hover {
+            transform: translateY(-8px);
+            /* Gold glow effect on hover */
+            box-shadow: 0 10px 15px -3px rgba(255, 215, 0, 0.5), 0 4px 6px -2px rgba(255, 215, 0, 0.2);
+        }
+        #passwordInput {
+            color: #2D3748;
+            border-color: #F6E05E;
+        }
+        #passwordInput::placeholder {
+            color: #718096;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Header / Navigation Bar -->
+    <header class="bg-op-dark shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="text-3xl font-bold text-op-gold">
+                Straw Hat Crew
+            </div>
+            <nav class="space-x-4 hidden sm:block">
+                <a href="#crew" class="text-white hover:text-op-straw transition duration-200 p-2 rounded-md">The Crew</a>
+                <a href="#about" class="text-white hover:text-op-straw transition duration-200 p-2 rounded-md">The Dream</a>
+                <a href="#" class="bg-op-red hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-full shadow-md transition duration-300">Start Your Journey</a>
+            </nav>
+            <button class="sm:hidden text-white text-2xl">☰</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section text-center py-20 lg:py-32 rounded-b-xl shadow-2xl">
+            <div class="max-w-4xl mx-auto px-4">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-4 text-op-gold drop-shadow-xl [text-shadow:0_0_10px_rgba(255,215,0,0.7)]">
+                    Adventure Awaits on the Grand Line
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-200 mb-8">
+                    Discover the crew destined to change the world.
+                </p>
+                
+                <!-- Interactive Elements (Password, Hint, Audio) -->
+                <div class="flex flex-col md:flex-row flex-wrap justify-center items-center space-y-4 md:space-y-0 md:space-x-4">
+                    
+                    <a href="#crew" class="bg-op-straw hover:bg-yellow-600 text-op-dark font-bold text-lg py-3 px-8 rounded-full shadow-2xl transform hover:scale-105 transition duration-300 inline-block w-full md:w-auto">
+                        Meet the Crew!
+                    </a>
+
+                    <div class="flex items-center space-x-2 w-full md:w-auto">
+                        <input type="password" id="passwordInput" placeholder="Enter Secret Code" class="p-3 rounded-full text-op-dark border-2 border-op-straw focus:ring-2 focus:ring-op-gold focus:outline-none flex-grow text-center min-w-0" />
+                        <button id="unlockButton" class="bg-op-blue hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-xl transform hover:scale-105 transition duration-300 flex-shrink-0">
+                            Unlock
+                        </button>
+                    </div>
+
+                    <button id="hintButton" class="bg-op-gray hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-full shadow-xl transform hover:scale-105 transition duration-300 w-full md:w-auto">
+                        Hint
+                    </button>
+
+                    <!-- Audio Playback Button -->
+                    <button id="playAudioButton" class="bg-op-red text-white font-bold text-lg py-3 px-8 rounded-full shadow-xl inline-flex items-center justify-center space-x-2 w-full md:w-auto" disabled>
+                        <svg id="audioIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                        <span id="audioButtonText">Secret Message Locked</span>
+                    </button>
+                </div>
+                <p id="feedbackMessage" class="mt-4 text-lg font-semibold text-gray-300"></p>
+                <p id="audioErrorFallback" class="mt-4 text-lg font-semibold text-red-500 hidden">
+                    Audio failed to load. The secret text hint is: **GOING MERRY!**
+                </p>
+            </div>
+        </section>
+
+        <!-- Crew Cards Section -->
+        <section id="crew" class="py-16 md:py-24 bg-gray-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-bold text-center mb-12 text-op-red uppercase tracking-wider border-b-2 border-op-straw pb-4">
+                    The Straw Hat Pirates
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+                    <!-- Crew Card 1: Luffy -->
+                    <div class="crew-card bg-op-dark p-6 rounded-xl border-t-4 border-op-red shadow-2xl">
+                        <img src="https://placehold.co/300x300/F6E05E/E53E3E?text=LUFFY" 
+                             alt="Monkey D. Luffy" 
+                             class="w-full h-48 object-cover rounded-lg mb-4 border-2 border-op-straw shadow-md">
+                        <h3 class="text-2xl font-bold text-op-straw mb-2">Monkey D. Luffy</h3>
+                        <p class="text-gray-300 text-sm italic">Captain / Future Pirate King</p>
+                        <p class="mt-4 text-gray-400">
+                            The rubber man whose ambition is to find the One Piece and become the Pirate King.
+                        </p>
+                    </div>
+
+                    <!-- Crew Card 2: Zoro -->
+                    <div class="crew-card bg-op-dark p-6 rounded-xl border-t-4 border-green-500 shadow-2xl">
+                        <img src="https://placehold.co/300x300/38A169/2D3748?text=ZORO" 
+                             alt="Roronoa Zoro" 
+                             class="w-full h-48 object-cover rounded-lg mb-4 border-2 border-green-500 shadow-md"
+                             onerror="this.onerror=null;this.src='https://placehold.co/300x300/10B981/2D3748?text=Zoro+Image+Error';">
+                        <h3 class="text-2xl font-bold text-green-500 mb-2">Roronoa Zoro</h3>
+                        <p class="text-gray-300 text-sm italic">Swordsman / World's Strongest</p>
+                        <p class="mt-4 text-gray-400">
+                            Wielder of the Three-Sword Style. His goal is to become the greatest swordsman in the world.
+                        </p>
+                    </div>
+
+                    <!-- Crew Card 3: Nami -->
+                    <div class="crew-card bg-op-dark p-6 rounded-xl border-t-4 border-orange-400 shadow-2xl">
+                        <img src="https://placehold.co/300x300/ED8936/2D3748?text=NAMI" 
+                             alt="Nami" 
+                             class="w-full h-48 object-cover rounded-lg mb-4 border-2 border-orange-400 shadow-md"
+                             onerror="this.onerror=null;this.src='https://placehold.co/300x300/FDBA74/2D3748?text=Nami+Image+Error';">
+                        <h3 class="text-2xl font-bold text-orange-400 mb-2">Nami</h3>
+                        <p class="text-gray-300 text-sm italic">Navigator / Weather Expert</p>
+                        <p class="mt-4 text-gray-400">
+                            An expert cartographer and thief. She dreams of drawing a complete map of the world.
+                        </p>
+                    </div>
+
+                    <!-- Crew Card 4: Sanji -->
+                    <div class="crew-card bg-op-dark p-6 rounded-xl border-t-4 border-yellow-700 shadow-2xl">
+                        <img src="https://placehold.co/300x300/ECC94B/2D3748?text=SANJI" 
+                             alt="Vinsmoke Sanji" 
+                             class="w-full h-48 object-cover rounded-lg mb-4 border-2 border-yellow-700 shadow-md"
+                             onerror="this.onerror=null;this.src='https://placehold.co/300x300/D97706/2D3748?text=Sanji+Image+Error';">
+                        <h3 class="text-2xl font-bold text-yellow-700 mb-2">Vinsmoke Sanji</h3>
+                        <p class="text-gray-300 text-sm italic">Cook / Black Leg</p>
+                        <p class="mt-4 text-gray-400">
+                            The passionate chef who fights only with his legs. His dream is to find the All Blue.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 bg-gray-800 border-t border-op-dark">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+                <h2 class="text-3xl font-bold text-op-gold mb-6">The Road to Raftel</h2>
+                <p class="text-lg text-gray-300 leading-relaxed">
+                    The Straw Hat Pirates sail the seas of the New World, facing off against powerful Emperors, the World Government, and formidable foes, all in pursuit of the ultimate treasure left by Gol D. Roger, the Pirate King. Their journey is one of friendship, freedom, and unbreakable bonds, proving that the greatest adventure is the one shared with your nakama.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-op-dark py-6 mt-12 rounded-t-xl shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-400">
+            <p>&copy; 2025 Straw Hat Fan Site. Design Inspired by the Grand Line.</p>
+        </div>
+    </footer>
+
+    <!-- Standard JavaScript for Logic (Including TTS API) -->
+    <script>
+        // --- App State ---
+        const SECRET_PASSWORD = "roronoa zoro"; 
+        const SECRET_HINT_TEXT = "GOING MERRY"; // The ship's name
+        const VOICE_NAME = "Achird"; // A friendly voice
+        
+        let audioUrl = null; // Stores the URL for the generated audio blob
+        let audio; // Audio object for playback
+
+        // --- DOM Elements ---
+        let playAudioButton;
+        let audioButtonText;
+        let passwordInput;
+        let unlockButton;
+        let feedbackMessage;
+        let hintButton;
+        let audioIcon;
+        let audioErrorFallback;
+
+        // --- Helper Functions for Audio Conversion (PCM to WAV) ---
+
+        // 1. Convert base64 string to ArrayBuffer
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        // 2. Convert raw PCM data (signed 16-bit) to a WAV Blob
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // 16-bit PCM
+            const dataLength = pcm16.length * bytesPerSample;
+            const buffer = new ArrayBuffer(44 + dataLength);
+            const view = new DataView(buffer);
+
+            // Helper function to write a string to the DataView
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            // RIFF chunk descriptor
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataLength, true); // ChunkSize
+            writeString(view, 8, 'WAVE');
+
+            // FMT sub-chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true); // Subchunk1Size (16 for PCM)
+            view.setUint16(20, 1, true); // AudioFormat (1 for PCM)
+            view.setUint16(22, numChannels, true); // NumChannels
+            view.setUint32(24, sampleRate, true); // SampleRate
+            view.setUint32(28, sampleRate * numChannels * bytesPerSample, true); // ByteRate
+            view.setUint16(32, numChannels * bytesPerSample, true); // BlockAlign
+            view.setUint16(34, bytesPerSample * 8, true); // BitsPerSample
+
+            // DATA sub-chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataLength, true); // Subchunk2Size
+
+            // Write the PCM data
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(offset, pcm16[i], true);
+                offset += 2;
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+
+        // --- 1. Password Check Logic ---
+        const checkPassword = () => {
+            const enteredPassword = passwordInput.value.trim().toLowerCase();
+            
+            if (enteredPassword === SECRET_PASSWORD) {
+                // Success: Unlock inputs and start loading audio
+                passwordInput.disabled = true;
+                unlockButton.disabled = true;
+                
+                feedbackMessage.textContent = 'Success! Fetching the secret hint...';
+                feedbackMessage.className = 'mt-4 text-lg font-semibold text-green-500';
+
+                // Change button appearance to loading
+                playAudioButton.classList.remove('bg-op-red');
+                playAudioButton.classList.add('bg-op-blue', 'animate-pulse');
+                audioButtonText.textContent = 'Loading Audio...';
+                audioIcon.innerHTML = `<path d="M12 4V2A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8z"/>`; // Spinner
+
+                fetchAudioData();
+
+            } else {
+                // Failure
+                feedbackMessage.textContent = 'Incorrect code. Try again, pirate.';
+                feedbackMessage.className = 'mt-4 text-lg font-semibold text-op-red';
+                passwordInput.value = ''; // Clear input on failure
+            }
+        };
+
+        // --- 2. Hint Function (Password Hint) ---
+        const showHint = () => {
+            feedbackMessage.textContent = 'Hint: The greatest swordsman wields three of them!';
+            feedbackMessage.className = 'mt-4 text-lg font-semibold text-op-blue';
+        };
+
+        // --- 3. TTS API Call ---
+        const fetchAudioData = async () => {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            // The prompt instructs the model on what to say and the tone.
+            const userPrompt = `Say cheerfully: The secret vessel is the ${SECRET_HINT_TEXT}!`; 
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE_NAME } }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const maxRetries = 5;
+            let delay = 1000; 
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
+
+                    if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                        const rateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                        
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        // API returns signed PCM16 audio data.
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        
+                        // Store the playable URL
+                        audioUrl = URL.createObjectURL(wavBlob);
+
+                        // Update UI for success
+                        playAudioButton.disabled = false;
+                        playAudioButton.classList.remove('animate-pulse', 'bg-op-blue');
+                        playAudioButton.classList.add('bg-green-600', 'hover:bg-green-700');
+                        audioButtonText.textContent = 'Play Secret Hint!';
+                        audioIcon.innerHTML = `<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>`;
+                        feedbackMessage.textContent = 'Hint is loaded! Press play.';
+                        return; // Exit loop on success
+                    } else {
+                         throw new Error("Invalid TTS response structure or mime type.");
+                    }
+                } catch (e) {
+                    // console.error(`Attempt ${i + 1} failed:`, e);
+                    if (i < maxRetries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                    } else {
+                        // All retries failed, show fallback
+                        playAudioButton.disabled = true;
+                        playAudioButton.classList.remove('animate-pulse', 'bg-op-blue');
+                        playAudioButton.classList.add('bg-red-700');
+                        audioButtonText.textContent = 'Audio Unavailable';
+                        feedbackMessage.textContent = 'A network error prevented audio playback.';
+                        audioErrorFallback.classList.remove('hidden'); // Show the written hint
+                    }
+                }
+            }
+        };
+
+        // --- 4. Audio Playback ---
+        const playCachedAudio = () => {
+            if (!audioUrl) return;
+
+            // Initialize or reuse Audio object
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            } else {
+                audio = new Audio(audioUrl);
+            }
+            
+            // UI state during playback
+            playAudioButton.disabled = true;
+            playAudioButton.classList.add('opacity-50');
+            audioButtonText.textContent = 'Playing...';
+
+            audio.play().then(() => {
+                // Playback started successfully
+            }).catch(e => {
+                // Playback failed (e.g., user hasn't interacted with document yet)
+                // console.error("Audio playback error:", e);
+                feedbackMessage.textContent = "Playback requires a first user interaction. Please try clicking 'Play' again.";
+            });
+
+            audio.onended = () => {
+                playAudioButton.disabled = false;
+                playAudioButton.classList.remove('opacity-50');
+                audioButtonText.textContent = 'Play Secret Hint!';
+                feedbackMessage.textContent = 'Hint repeated. Press play again.';
+            };
+        };
+
+
+        // --- 5. Event Listener and Initialization ---
+        window.onload = () => {
+            // Assign DOM Elements 
+            playAudioButton = document.getElementById('playAudioButton');
+            audioButtonText = document.getElementById('audioButtonText');
+            passwordInput = document.getElementById('passwordInput');
+            unlockButton = document.getElementById('unlockButton');
+            feedbackMessage = document.getElementById('feedbackMessage');
+            hintButton = document.getElementById('hintButton'); 
+            audioIcon = document.getElementById('audioIcon');
+            audioErrorFallback = document.getElementById('audioErrorFallback');
+
+            // Setup Listeners
+            if (unlockButton) {
+                unlockButton.addEventListener('click', checkPassword);
+            }
+            if (passwordInput) {
+                passwordInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        checkPassword();
+                    }
+                });
+            }
+            if (hintButton) {
+                hintButton.addEventListener('click', showHint);
+            }
+            if (playAudioButton) {
+                playAudioButton.addEventListener('click', playCachedAudio);
+            }
+        };
+
+    </script>
+</body>
+</html>
